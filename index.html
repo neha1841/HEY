@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dr. Six-Seven good boy open aneurysm repair</title>
+
+<style>
+  body {
+    background-color: #f2f2f2;
+    font-family: "Arial", sans-serif;
+    text-align: center;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    color: #d63447;
+    margin-top: 20px;
+  }
+
+  #gameArea {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    margin: 20px auto;
+    background-color: #ffffff;
+    border-radius: 15px;
+    border: 2px solid #ccc;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+  }
+
+  #brain {
+    position: absolute;
+    width: 420px;
+    top: 100px;
+    left: 190px;
+    transition: transform 0.3s;
+  }
+
+  #aneurysm {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    top: 250px;
+    left: 370px;
+    border-radius: 50%;
+    background: radial-gradient(red, darkred);
+    animation: pulse 1s infinite;
+    box-shadow: 0 0 15px red;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.25); opacity: 1; }
+    100% { transform: scale(1); opacity: 0.9; }
+  }
+
+  .tool {
+    width: 85px;
+    cursor: grab;
+    margin: 10px;
+    transition: transform 0.2s;
+  }
+
+  .tool:hover { transform: scale(1.1); }
+
+  #toolsContainer {
+    margin-top: 15px;
+  }
+
+  #message {
+    font-weight: bold;
+    font-size: 18px;
+    margin-top: 15px;
+  }
+
+  #heartMonitor {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 120px;
+    height: 40px;
+    border: 2px solid #222;
+    background-color: #000;
+    color: lime;
+    font-family: monospace;
+    font-size: 18px;
+    line-height: 40px;
+    padding-left: 10px;
+    border-radius: 5px;
+  }
+</style>
+</head>
+
+<body>
+  <h1>🧠 Dr. Six-Seven’s Aneurysm Surgery Adventure</h1>
+
+  <div id="gameArea">
+    <div id="heartMonitor">♥ 75</div>
+    <img id="brain" src="https://pngimg.com/uploads/brain/brain_PNG63.png" alt="Brain" />
+    <div id="aneurysm"></div>
+  </div>
+
+  <div id="toolsContainer">
+    <img src="https://cdn-icons-png.flaticon.com/512/1076/1076357.png" id="scalpel" class="tool" draggable="true" alt="Scalpel" />
+    <img src="https://static.thenounproject.com/png/1021882-200.png" id="retractor" class="tool" draggable="true" alt="Retractor" />
+    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3f/Cardiovascular_system_-_Aneurysm_clip_--_Smart-Servier.png" id="clip" class="tool" draggable="true" alt="Clip" />
+    <img src="https://cdn-icons-png.flaticon.com/512/3603/3603257.png" id="suture" class="tool" draggable="true" alt="Suture" />
+  </div>
+
+  <div id="message">Drag the correct tool onto the aneurysm to start!</div>
+
+  <!-- Sound Effects -->
+  <audio id="sliceSound" src="https://www.soundjay.com/mechanical/sounds/scalpel-cut-01.mp3"></audio>
+  <audio id="clipSound" src="https://www.soundjay.com/mechanical/sounds/clamp-01.mp3"></audio>
+  <audio id="sutureSound" src="https://www.soundjay.com/mechanical/sounds/sewing-machine-01.mp3"></audio>
+  <audio id="alertSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+  <audio id="successSound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+
+  <script>
+    const aneurysm = document.getElementById("aneurysm");
+    const message = document.getElementById("message");
+    const heartMonitor = document.getElementById("heartMonitor");
+    const brain = document.getElementById("brain");
+
+    const sounds = {
+      scalpel: document.getElementById("sliceSound"),
+      clip: document.getElementById("clipSound"),
+      suture: document.getElementById("sutureSound"),
+      alert: document.getElementById("alertSound"),
+      success: document.getElementById("successSound"),
+    };
+
+    let step = 0;
+    let heartRate = 75;
+
+    // Draggable Tools
+    ["scalpel", "retractor", "clip", "suture"].forEach((toolId) => {
+      const tool = document.getElementById(toolId);
+      tool.addEventListener("dragstart", (e) =>
+        e.dataTransfer.setData("text/plain", toolId)
+      );
+    });
+
+    aneurysm.addEventListener("dragover", (e) => e.preventDefault());
+    aneurysm.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const tool = e.dataTransfer.getData("text/plain");
+      handleStep(tool);
+    });
+
+    function handleStep(tool) {
+      if (step === 0 && tool === "scalpel") {
+        sounds.scalpel.play();
+        message.textContent = "Incision made! Now use the retractor to expose the aneurysm.";
+        step++; heartRate += 3; updateHeart();
+      } else if (step === 1 && tool === "retractor") {
+        message.textContent = "Aneurysm exposed! Now clip it carefully like a good boy!";
+        aneurysm.style.boxShadow = "0 0 25px orange";
+        step++; heartRate += 2; updateHeart();
+      } else if (step === 2 && tool === "clip") {
+        sounds.clip.play();
+        message.textContent = "Aneurysm clipped! Secure it with sutures!";
+        aneurysm.style.background = "radial-gradient(orange, darkorange)";
+        step++; heartRate += 2; updateHeart();
+      } else if (step === 3 && tool === "suture") {
+        sounds.suture.play();
+        setTimeout(() => sounds.success.play(), 400);
+        aneurysm.style.display = "none";
+        message.textContent = "🎉 Surgery complete! You are such a good boy, Dr. Six-Seven!";
+        heartRate = 72;
+        updateHeart();
+        step++;
+      } else {
+        sounds.alert.play();
+        message.textContent = "Oops! Wrong tool. Try again like a good boy!";
+        heartRate += 5;
+        updateHeart();
+      }
+    }
+
+    function updateHeart() {
+      heartMonitor.textContent = "♥ " + heartRate;
+      if (heartRate > 90) heartMonitor.style.color = "red";
+      else if (heartRate < 60) heartMonitor.style.color = "blue";
+      else heartMonitor.style.color = "lime";
+    }
+
+    // Brain Hover Animation
+    brain.addEventListener("mouseenter", () => {
+      brain.style.transform = "rotateY(15deg)";
+    });
+    brain.addEventListener("mouseleave", () => {
+      brain.style.transform = "rotateY(0deg)";
+    });
+  </script>
+</body>
+</html>
